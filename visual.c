@@ -87,29 +87,41 @@ del_pngimg(png_bytep *ovector)
   void
 setpixel_z(png_bytep pixel, double val)
 {
-  int blue;
-  double cycle = (val > 6360.0) ? 120.0 : 60.0;
-  // val は 1 m 単位、縞々透過は 60 m 単位 (6000 m 以上では 120 m 単位)
-  long istep = floor(val / cycle); 
-  if (val < 1000.0) { // 925hPa用
-    blue = (istep - 720/60) * 24 + 0x40;
-  } else if (val < 2160.0) { // 850hPa用
-    blue = (istep - 1320/60) * 24 + 0x40;
-  } else if (val < 4200.0) { // 700hPa用
-    blue = (istep - 3000/60) * 16 + 0x40;
-  } else if (val < 6360.0) { // 500hPa用
-    blue = (5520/60 - istep) * 16 + 0x40;
-  } else if (val < 8160.0) { // 400hPa用
-    blue = (istep - 7200/120) * 24 + 0x40;
-  } else if (val < 10320.0) { // 300hPa用
-    blue = (istep - 9120/120) * 24 + 0x40;
-  } else { // 200hPa用
-    blue = (istep - 11760/120) * 24 + 0x40;
+  double ref;
+  // val は 1 m 単位
+  if (val < 1000.0) { // 925 hPa
+    ref = 720.0;
+  } else if (val < 2160.0) { // 850 hPa
+    ref = 1500.0;
+  } else if (val < 4200.0) { // 700 hPa
+    ref = 3000.0;
+  } else if (val < 6360.0) { // 500 hPa
+    ref = 5520.0;
+  } else if (val < 8160.0) { // 400 hPa
+    ref = 7200.0;
+  } else if (val < 9480.0) { // 300 hPa
+    ref = 9120.0;
+  } else if (val < 9840.0) { // 300-250 hPa overlapping
+    pixel[0] = 0xFF;
+    pixel[1] = 0;
+    pixel[2] = 4;
+    return;
+  } else if (val < 13200.0) { // 250 hPa
+    ref = 10320.0;
+  } else if (val < 18300.0) { // 100 hPa
+    ref = 16200.0;
+  } else {
+    ref = 20400.0;
   }
-  int red = 0xC0 - blue;
-  pixel[0] = (red < 0) ? 0 : (red > 0xFF) ? 0xFF : red;
-  pixel[1] = 0x40;
-  pixel[2] = (blue < 0) ? 0 : (blue > 0xFF) ? 0xFF : blue;
+  if (val > ref) {
+    pixel[0] = 0;
+    pixel[1] = 0x80;
+    pixel[2] = 0xFF;
+  } else {
+    pixel[0] = 0xFF;
+    pixel[1] = 0x80;
+    pixel[2] = 0;
+  }
 }
 
   void
