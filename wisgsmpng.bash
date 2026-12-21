@@ -24,7 +24,7 @@ test ! -d ${ymd}T${hh}Z
 
 # 作業中フォルダがロックとなる
 if timestamp=$(stat --format=%Z work 2>/dev/null) ; then
-  limit=$(LANG=C TZ=UTC date --date='1 hour ago' '+%s')
+  limit=$(LANG=C TZ=UTC date --date='30 minutes ago' '+%s')
   if [[ $timestamp -lt $limit ]] ; then
     date --date="@${timestamp}" +'Lock file at %c - removed'
     rm -rf work
